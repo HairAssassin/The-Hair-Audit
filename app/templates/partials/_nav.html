@@ -1,0 +1,38 @@
+{% load static %}
+<nav class="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 glass">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-center justify-between">
+      <a href="{% url 'landing' %}" class="flex items-center gap-2">
+        <div class="h-9 w-9 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-200 ring-1 ring-zinc-200"></div>
+        <div>
+          <div class="text-sm font-semibold leading-4">The Hair Audit</div>
+          <div class="text-xs text-zinc-500">Consultation & condition tracking</div>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-2">
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'review_queue' %}" class="text-sm text-zinc-600 hover:text-zinc-900 transition-colors px-3 py-2 rounded-lg hover:bg-zinc-50">
+              Review Queue
+            </a>
+          {% endif %}
+          {% if request.user.is_superuser %}
+            <a href="{% url 'staff_list' %}" class="text-sm text-zinc-600 hover:text-zinc-900 transition-colors px-3 py-2 rounded-lg hover:bg-zinc-50">
+              Staff Management
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-2">
+        {% if request.user.is_authenticated %}
+          <span class="hidden sm:inline text-sm text-zinc-600">Hi, <span class="font-medium text-zinc-900">{{ request.user.get_short_name|default:request.user.username }}</span></span>
+          <a href="{% url 'logout' %}" class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Logout</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

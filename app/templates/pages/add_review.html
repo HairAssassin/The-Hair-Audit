@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Review{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-zinc-800 mb-2">Add Professional Review</h1>
+            <p class="text-zinc-600">Review audit for {{ submission.user.profile.full_name|default:submission.user.username }}</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Audit Details -->
+            <div class="bg-white rounded-3xl shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-zinc-800 mb-4">Audit Responses</h2>
+                <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    {% for answer in answers %}
+                    <div class="border-b border-zinc-200 pb-3 last:border-0">
+                        <p class="text-sm font-semibold text-zinc-700 mb-1">{{ answer.question.text }}</p>
+                        <p class="text-sm text-zinc-600">
+                            {{ answer.get_display_value }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Photos -->
+                {% if submission.image %}
+                <div class="mt-6 pt-6 border-t border-zinc-200">
+                    <h3 class="text-sm font-semibold text-zinc-700 mb-3">Uploaded Photo</h3>
+                    <div>
+                        <img src="{{ submission.image.image.url }}" alt="Hair photo" class="rounded-xl object-cover h-48 w-full shadow-md">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Review Form -->
+            <div class="bg-white rounded-3xl shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-zinc-800 mb-4">Your Professional Review</h2>
+                
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-2xl text-sm">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div>
+                        <label for="{{ form.review_notes.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">
+                            Review Notes & Recommendations *
+                        </label>
+                        {{ form.review_notes }}
+                        {% if form.review_notes.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.review_notes.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-xs text-zinc-500">
+                            Provide professional analysis, recommendations, and hair care advice based on the client's responses and photos.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <p class="text-sm text-amber-800">
+                            <strong>Tips for effective reviews:</strong>
+                        </p>
+                        <ul class="mt-2 text-sm text-amber-700 space-y-1 ml-4 list-disc">
+                            <li>Be specific and actionable</li>
+                            <li>Recommend products or techniques</li>
+                            <li>Address their stated goals</li>
+                            <li>Maintain a professional tone</li>
+                        </ul>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="submit" class="flex-1 bg-amber-500 text-white py-3 px-6 rounded-2xl hover:bg-amber-600 transition-all duration-300 hover:scale-105 shadow-lg font-semibold">
+                            Submit Review
+                        </button>
+                        <a href="{% url 'review_queue' %}" class="flex-1 bg-zinc-100 text-zinc-700 py-3 px-6 rounded-2xl hover:bg-zinc-200 transition-all duration-300 text-center font-semibold">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'review_queue' %}" class="text-amber-600 hover:text-amber-700 font-medium transition-colors duration-200">
+                ← Back to Review Queue
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

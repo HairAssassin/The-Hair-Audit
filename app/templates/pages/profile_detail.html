@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Profile — The Hair Audit{% endblock %}
+{% block content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-semibold">Your profile</h1>
+    <p class="mt-1 text-sm text-zinc-600">Basic info, goals, and notes for your stylist.</p>
+  </div>
+  <a href="{% url 'profile_edit' %}" class="rounded-2xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Edit</a>
+</div>
+
+<div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="rounded-3xl border border-zinc-200 bg-white p-6 lg:col-span-2">
+    <h2 class="text-lg font-semibold">Client details</h2>
+    <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="rounded-2xl border border-zinc-200 p-4">
+        <dt class="text-xs text-zinc-500">Full name</dt>
+        <dd class="text-sm font-medium">{{ profile.full_name }}</dd>
+      </div>
+      <div class="rounded-2xl border border-zinc-200 p-4">
+        <dt class="text-xs text-zinc-500">Phone</dt>
+        <dd class="text-sm font-medium">{{ profile.phone|default:"—" }}</dd>
+      </div>
+      <div class="rounded-2xl border border-zinc-200 p-4 sm:col-span-2">
+        <dt class="text-xs text-zinc-500">Goals</dt>
+        <dd class="text-sm font-medium">{{ profile.goals|default:"—" }}</dd>
+      </div>
+      <div class="rounded-2xl border border-zinc-200 p-4 sm:col-span-2">
+        <dt class="text-xs text-zinc-500">Notes / sensitivities</dt>
+        <dd class="text-sm font-medium">{{ profile.notes|default:"—" }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <aside class="rounded-3xl border border-zinc-200 bg-white p-6">
+    <h2 class="text-lg font-semibold">Next step</h2>
+    <p class="mt-1 text-sm text-zinc-600">Run a quick audit for your current condition.</p>
+    <a href="{% url 'audit_start' %}" class="mt-4 block text-center rounded-2xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Start audit</a>
+  </aside>
+</div>
+{% endblock %}

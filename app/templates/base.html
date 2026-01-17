@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}The Hair Audit{% endblock %}</title>
+
+  <!-- Tailwind CDN (perfect for classic Django) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Optional Tailwind config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#E6C36A',
+              dark: '#0f0f0f'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  {% block head %}{% endblock %}
+</head>
+
+<body class="flex flex-col min-h-screen bg-gradient-to-b from-zinc-50 to-zinc-100 text-zinc-900">
+
+  <!-- NAVBAR - Role-specific -->
+  {% if request.user.is_authenticated %}
+    {% if request.user.is_superuser %}
+      {% include 'partials/_admin_nav.html' %}
+    {% elif request.user.is_staff %}
+      {% include 'partials/_staff_nav.html' %}
+    {% else %}
+      {% include 'partials/_client_nav.html' %}
+    {% endif %}
+  {% else %}
+    {% include 'partials/_guest_nav.html' %}
+  {% endif %}
+
+  <!-- FLASH MESSAGES -->
+  {% if messages %}
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 space-y-3">
+      {% for message in messages %}
+        <div class="rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm
+                    {% if message.tags == 'error' %}text-red-700 bg-red-50 border-red-200{% endif %}
+                    {% if message.tags == 'success' %}text-green-700 bg-green-50 border-green-200{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-zinc-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col sm:flex-row justify-between gap-4">
+        <p class="text-sm text-zinc-600">
+          © {{ now|date:"Y" }} The Hair Audit. Consultation only — no payments.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SHARED STYLES -->
+  <style>
+    /* Navigation Links */
+    .nav-link {
+      @apply px-3 py-2 text-sm rounded-xl font-medium text-zinc-700 hover:bg-zinc-100 transition-all duration-200;
+      position: relative;
+    }
+    
+    .nav-link:hover {
+      transform: translateY(-1px);
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(to right, #E6C36A, #facc15);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+    
+    .nav-link:hover::after {
+      width: 70%;
+    }
+
+    /* Smooth Transitions */
+    * {
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Button Hover Effects */
+    button, a[class*="rounded"] {
+      @apply transition-all duration-200;
+    }
+
+    button:hover, a[class*="bg-zinc-900"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    button:active, a:active {
+      transform: translateY(0);
+    }
+
+    /* Card Hover Effects */
+    [class*="rounded-3xl"]:not(footer *), [class*="rounded-2xl"]:not(button):not(a) {
+      @apply transition-all duration-300;
+    }
+
+    [class*="rounded-3xl"]:hover, [class*="rounded-2xl"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Input Focus Effects */
+    input:focus, textarea:focus, select:focus {
+      @apply ring-2 ring-amber-300 outline-none transition-all duration-200;
+      transform: scale(1.01);
+    }
+
+    /* Message Animations */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    [class*="rounded-2xl"][class*="border"] {
+      animation: slideDown 0.4s ease-out;
+    }
+
+    /* Fade In Animation */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    main > * {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Logo Pulse on Hover */
+    header a[href*="landing"] .h-9 {
+      @apply transition-transform duration-300;
+    }
+
+    header a[href*="landing"]:hover .h-9 {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    /* Link Underline Animation */
+    footer a {
+      @apply relative transition-colors duration-200;
+    }
+
+    footer a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.3s ease;
+    }
+
+    footer a:hover::after {
+      width: 100%;
+    }
+
+    /* Skeleton Loading */
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+
+    /* Smooth Scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Icon Spin on Hover */
+    svg {
+      @apply transition-transform duration-300;
+    }
+
+    a:hover svg, button:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Badge Pulse */
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    [class*="bg-amber"], [class*="bg-green"], [class*="bg-blue"] {
+      animation: pulse 2s ease-in-out infinite;
+    }
+  </style>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

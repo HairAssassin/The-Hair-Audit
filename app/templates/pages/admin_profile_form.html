@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — The Hair Audit{% endblock %}
+{% block content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-semibold">Edit admin profile</h1>
+    <p class="mt-1 text-sm text-zinc-600">Update your administrator information.</p>
+  </div>
+  <a href="{% url 'profile_detail' %}" class="rounded-2xl border border-zinc-200 px-4 py-2 text-sm font-semibold hover:bg-zinc-50">Cancel</a>
+</div>
+
+<div class="mt-8 max-w-2xl rounded-3xl border border-zinc-200 bg-white p-6">
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1">
+        <label class="text-sm font-medium">Full name</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}
+          <p class="text-xs text-red-600">{{ form.full_name.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <div class="space-y-1">
+        <label class="text-sm font-medium">Phone</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}
+          <p class="text-xs text-red-600">{{ form.phone.errors.0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="space-y-1">
+      <label class="text-sm font-medium">Email</label>
+      {{ form.email }}
+      {% if form.email.errors %}
+        <p class="text-xs text-red-600">{{ form.email.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <div class="flex gap-3">
+      <button class="rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800">Save changes</button>
+      <a href="{% url 'profile_detail' %}" class="rounded-2xl border border-zinc-200 px-5 py-3 text-sm font-semibold hover:bg-zinc-50">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<div class="mt-8 max-w-2xl rounded-3xl border border-amber-100 bg-amber-50 p-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h3 class="text-lg font-semibold text-amber-900">Administrator privileges</h3>
+      <p class="mt-1 text-sm text-amber-700">You have full system access including staff management and database administration.</p>
+    </div>
+    <a href="{% url 'admin:index' %}" class="rounded-2xl border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-amber-600 hover:bg-amber-50">Django Admin</a>
+  </div>
+</div>
+{% endblock %}

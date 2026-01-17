@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if staff_user %}Edit Staff{% else %}Add Staff{% endif %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl p-8">
+            <h1 class="text-3xl font-bold text-zinc-800 mb-2">
+                {% if staff_user %}Edit Staff Member{% else %}Add New Staff Member{% endif %}
+            </h1>
+            <p class="text-zinc-600 mb-8">
+                {% if staff_user %}Update staff account details{% else %}Create a new staff account with application access{% endif %}
+            </p>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-2xl">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div>
+                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">Username *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.full_name.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">Full Name *</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.full_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">Email *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">Phone Number *</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                   
+                </div>
+
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-sm font-semibold text-zinc-700 mb-2">
+                        Password {% if not staff_user %}*{% endif %}
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.help_text %}
+                    <p class="mt-1 text-sm text-zinc-500">{{ form.password.help_text }}</p>
+                    {% endif %}
+                    {% if form.password.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <p class="text-sm text-amber-800">
+                        <strong>Note:</strong> Staff accounts will have:
+                    </p>
+                    <ul class="mt-2 text-sm text-amber-700 space-y-1 ml-4 list-disc">
+                        <li>Access to review queue</li>
+                        <li>Ability to review client audits</li>
+                        <li>No Django admin panel access</li>
+                    </ul>
+                </div>
+
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="flex-1 bg-amber-500 text-white py-3 px-6 rounded-2xl hover:bg-amber-600 transition-all duration-300 hover:scale-105 shadow-lg font-semibold">
+                        {% if staff_user %}Update Staff Member{% else %}Create Staff Member{% endif %}
+                    </button>
+                    <a href="{% url 'staff_list' %}" class="flex-1 bg-zinc-100 text-zinc-700 py-3 px-6 rounded-2xl hover:bg-zinc-200 transition-all duration-300 text-center font-semibold">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'staff_list' %}" class="text-amber-600 hover:text-amber-700 font-medium transition-colors duration-200">
+                ← Back to Staff List
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

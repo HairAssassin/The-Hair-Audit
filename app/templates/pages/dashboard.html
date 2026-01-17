@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — The Hair Audit{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Dashboard</h1>
+    <p class="mt-2 text-sm text-zinc-600">Welcome back! Manage your hair care journey.</p>
+  </div>
+  <div class="flex flex-col sm:flex-row gap-2">
+    {% if user.is_staff or user.is_superuser %}
+    <a href="{% url 'review_queue' %}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-600 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+      </svg>
+      Review Queue
+    </a>
+    {% endif %}
+    {% if user.is_superuser %}
+    <a href="{% url 'staff_list' %}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+      </svg>
+      Manage Staff
+    </a>
+    {% endif %}
+    <a href="{% url 'audit_start' %}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+      </svg>
+      New Audit
+    </a>
+    <a href="{% url 'profile_edit' %}" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+      </svg>
+      Edit Profile
+    </a>
+  </div>
+</div>
+
+<div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm lg:col-span-2">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-semibold">Latest Audit</h2>
+      <a class="inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:text-zinc-600 transition-colors" href="{% url 'audit_history' %}">
+        View all
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+
+    {% if latest_submission %}
+    <div class="rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold text-zinc-900">{{ latest_submission.created_at|date:"M d, Y" }}</div>
+          <div class="text-xs text-zinc-500">Submission #{{ latest_submission.id }}</div>
+        </div>
+        <a class="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors" href="{% url 'audit_result' pk=latest_submission.pk %}">
+          View Results
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white p-4 shadow-sm border border-zinc-100">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="h-8 w-8 rounded-lg bg-blue-100 flex items-center justify-center">
+              <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="text-xs font-medium text-zinc-500">Answers</div>
+          </div>
+          <div class="text-2xl font-bold text-zinc-900">{{ latest_submission.answers.count }}</div>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm border border-zinc-100">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="h-8 w-8 rounded-lg bg-green-100 flex items-center justify-center">
+              <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="text-xs font-medium text-zinc-500">Status</div>
+          </div>
+          <div class="text-sm font-semibold text-green-600">{% if latest_submission.is_completed %}Complete{% else %}In Progress{% endif %}</div>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm border border-zinc-100">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="h-8 w-8 rounded-lg bg-amber-100 flex items-center justify-center">
+              <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z"></path>
+                <path fill-rule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="text-xs font-medium text-zinc-500">Photo</div>
+          </div>
+          <div class="text-sm font-semibold text-zinc-700">{% if latest_submission.image %}Uploaded{% else %}None{% endif %}</div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 p-12 text-center">
+      <div class="mx-auto h-16 w-16 rounded-full bg-zinc-100 flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-zinc-900 mb-2">No audits yet</h3>
+      <p class="text-sm text-zinc-600 mb-6">Start your first hair audit to track your hair care journey.</p>
+      <a href="{% url 'audit_start' %}" class="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Create First Audit
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <h2 class="text-xl font-semibold mb-2">Your Profile</h2>
+    <p class="text-sm text-zinc-600 mb-6">Keep this updated for better recommendations.</p>
+
+    {% if profile %}
+    <div class="space-y-3">
+      <div class="rounded-xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-4">
+        <div class="flex items-start gap-3">
+          <div class="h-10 w-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-200 flex items-center justify-center flex-shrink-0">
+            <span class="text-lg font-bold text-zinc-900">{{ profile.full_name|first|upper }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-medium text-zinc-500 mb-1">Full Name</div>
+            <div class="text-sm font-semibold text-zinc-900 truncate">{{ profile.full_name }}</div>
+          </div>
+        </div>
+      </div>
+      
+      {% if profile.goals %}
+      <div class="rounded-xl border border-zinc-200 bg-white p-4">
+        <div class="text-xs font-medium text-zinc-500 mb-1">Goal</div>
+        <div class="text-sm font-medium text-zinc-700 line-clamp-2">{{ profile.goals }}</div>
+      </div>
+      {% endif %}
+      
+      {% if profile.notes %}
+      <div class="rounded-xl border border-zinc-200 bg-white p-4">
+        <div class="text-xs font-medium text-zinc-500 mb-1">Notes</div>
+        <div class="text-sm font-medium text-zinc-700 line-clamp-2">{{ profile.notes }}</div>
+      </div>
+      {% endif %}
+      
+      <a href="{% url 'profile_detail' %}" class="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+        View Full Profile
+      </a>
+    </div>
+    {% else %}
+    <div class="text-center py-8">
+      <div class="mx-auto h-12 w-12 rounded-full bg-zinc-100 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+      </div>
+      <p class="text-sm text-zinc-600 mb-4">No profile yet</p>
+      <a href="{% url 'profile_edit' %}" class="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">
+        Create Profile
+      </a>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

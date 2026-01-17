@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}History — The Hair Audit{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between">
+  <div>
+    <h1 class="text-3xl font-semibold">Audit history</h1>
+    <p class="mt-1 text-sm text-zinc-600">All your past submissions.</p>
+  </div>
+  <a href="{% url 'audit_start' %}" class="rounded-2xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">New Audit</a>
+</div>
+
+<div class="mt-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white">
+  <div class="border-b border-zinc-200 bg-zinc-50 px-6 py-4">
+    <div class="grid grid-cols-12 text-xs font-semibold text-zinc-600">
+      <div class="col-span-3">Date</div>
+      <div class="col-span-3">Details</div>
+      <div class="col-span-2">Photo</div>
+      <div class="col-span-4 text-right">Actions</div>
+    </div>
+  </div>
+
+  {% for audit in audits %}
+  <div class="px-6 py-4 border-b border-zinc-200 last:border-b-0">
+    <div class="grid grid-cols-12 items-center gap-3">
+      <div class="col-span-12 sm:col-span-3">
+        <div class="text-sm font-semibold">{{ audit.created_at|date:"M d, Y" }}</div>
+        <div class="text-xs text-zinc-500">#{{ audit.id }}</div>
+      </div>
+      <div class="col-span-12 sm:col-span-3 text-sm text-zinc-700">
+        {{ audit.answers.count }} answer{{ audit.answers.count|pluralize }} • 
+        {% if audit.completed_at %}Completed{% else %}In Progress{% endif %}
+      </div>
+      <div class="col-span-6 sm:col-span-2">
+        {% if audit.image %}
+          <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Photo</span>
+        {% else %}
+          <span class="inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700">No Photo</span>
+        {% endif %}
+      </div>
+      <div class="col-span-6 sm:col-span-4 flex gap-2 justify-end">
+        <a href="{% url 'audit_result' pk=audit.pk %}" 
+           class="rounded-xl bg-zinc-900 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition">
+          View
+        </a>
+        <a href="{% url 'audit_step' submission_id=audit.pk step=1 %}" 
+           class="rounded-xl border border-zinc-200 px-3 py-2 text-xs font-semibold hover:bg-zinc-50 transition">
+          Edit
+        </a>
+        <a href="{% url 'audit_delete' pk=audit.pk %}" 
+           class="rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+          Delete
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="px-6 py-10 text-center text-sm text-zinc-600">
+    No audits yet. <a href="{% url 'audit_start' %}" class="font-semibold text-zinc-900 underline">Start your first audit</a>.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
